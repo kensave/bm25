@@ -1,11 +1,11 @@
 use crate::tokenizer::Tokenizer;
-use fxhash::{hash, hash32, hash64};
+use rustc_hash::FxHasher;
+use std::hash::{Hash, Hasher};
 #[cfg(feature = "parallelism")]
 use rayon::prelude::*;
 use std::{
     collections::HashMap,
     fmt::{self, Debug, Display},
-    hash::Hash,
     marker::PhantomData,
     ops::{Deref, DerefMut},
 };
@@ -96,21 +96,27 @@ pub trait TokenEmbedder {
 impl TokenEmbedder for u32 {
     type EmbeddingSpace = Self;
     fn embed(token: &str) -> u32 {
-        hash32(token)
+        let mut hasher = FxHasher::default();
+        token.hash(&mut hasher);
+        hasher.finish() as u32
     }
 }
 
 impl TokenEmbedder for u64 {
     type EmbeddingSpace = Self;
     fn embed(token: &str) -> u64 {
-        hash64(token)
+        let mut hasher = FxHasher::default();
+        token.hash(&mut hasher);
+        hasher.finish()
     }
 }
 
 impl TokenEmbedder for usize {
     type EmbeddingSpace = Self;
     fn embed(token: &str) -> usize {
-        hash(token)
+        let mut hasher = FxHasher::default();
+        token.hash(&mut hasher);
+        hasher.finish() as usize
     }
 }
 
@@ -357,9 +363,9 @@ mod tests {
         assert!(
             *embedding
                 == vec![
-                    TokenEmbedding::new(866767497, 1.0),
-                    TokenEmbedding::new(666609503, 1.375),
-                    TokenEmbedding::new(666609503, 1.375)
+                    TokenEmbedding::new(3831938122, 1.0),
+                    TokenEmbedding::new(530042302, 1.375),
+                    TokenEmbedding::new(530042302, 1.375)
                 ]
         );
     }
@@ -455,7 +461,7 @@ mod tests {
 
         assert_eq!(
             embedding.indices().cloned().collect::<Vec<_>>(),
-            vec![3568447556, 3221979461, 415655421]
+            vec![1400999128, 1611015794, 2722975789]
         );
     }
 }
