@@ -10,6 +10,28 @@ use std::{
     ops::{Deref, DerefMut},
 };
 
+// Efficient hash functions that mimic the original fxhash API
+#[inline]
+fn hash<T: Hash>(value: T) -> usize {
+    let mut hasher = FxHasher::default();
+    value.hash(&mut hasher);
+    hasher.finish() as usize
+}
+
+#[inline]
+fn hash32<T: Hash>(value: T) -> u32 {
+    let mut hasher = FxHasher::default();
+    value.hash(&mut hasher);
+    hasher.finish() as u32
+}
+
+#[inline]
+fn hash64<T: Hash>(value: T) -> u64 {
+    let mut hasher = FxHasher::default();
+    value.hash(&mut hasher);
+    hasher.finish()
+}
+
 pub type DefaultTokenEmbedder = u32;
 pub type DefaultEmbeddingSpace = u32;
 
@@ -96,27 +118,21 @@ pub trait TokenEmbedder {
 impl TokenEmbedder for u32 {
     type EmbeddingSpace = Self;
     fn embed(token: &str) -> u32 {
-        let mut hasher = FxHasher::default();
-        token.hash(&mut hasher);
-        hasher.finish() as u32
+        hash32(token)
     }
 }
 
 impl TokenEmbedder for u64 {
     type EmbeddingSpace = Self;
     fn embed(token: &str) -> u64 {
-        let mut hasher = FxHasher::default();
-        token.hash(&mut hasher);
-        hasher.finish()
+        hash64(token)
     }
 }
 
 impl TokenEmbedder for usize {
     type EmbeddingSpace = Self;
     fn embed(token: &str) -> usize {
-        let mut hasher = FxHasher::default();
-        token.hash(&mut hasher);
-        hasher.finish() as usize
+        hash(token)
     }
 }
 
